@@ -1,7 +1,8 @@
 <?php
 require_once 'config.php';
+require_once 'db.php';
 
-if (isset($_SESSION['user_id'])) {
+if (is_logged()) {
     header("Location: dashboard.php");
     exit;
 }
@@ -18,22 +19,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($password !== $password2) {
         $error = "Паролите не съвпадат.";
     } else {
-        $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = mysqli_prepare($conn, "INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sss", $username, $email, $hashed);
-        if (mysqli_stmt_execute($stmt)) {
-            header("Location: index.php");
-            exit;
-        } else {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        // проверка за съществуващо име или email
+        $stmt = mysqli_prepare($conn, "SELECT id FROM users WHERE username = ? OR email = ?");
+        mysqli_stmt_bind_param($stmt, "ss", $username, $email);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
+        if (mysqli_fetch_assoc($res)) {
             $error = "Потребителското име или email вече съществува.";
+        } else {
+            $ins = mysqli_prepare($conn, "INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
+            mysqli_stmt_bind_param($ins, "sss", $username, $email, $hash);
+            if (mysqli_stmt_execute($ins)) {
+                header("Location: index.php");
+                exit;
+            } else {
+                $error = "Грешка при регистрация.";
+            }
         }
     }
 }
 ?>
-
 <?php require_once 'header.php'; ?>
 
-<h3>Регистрация във форума</h3>
+<h3>Регистрация</h3>
 <?php if ($error) echo "<p style='color:red;'>$error</p>"; ?>
 
 <form method="POST" action="register.php">
@@ -44,6 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <button type="submit">Регистрация</button>
 </form>
 
-<p>Имаш акаунт? <a href="index.php">Вход</a></p>
+<p>Вече имаш акаунт? <a href="index.php">Вход</a></p>
 
 <?php require_once 'footer.php'; ?>

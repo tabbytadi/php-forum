@@ -1,6 +1,14 @@
 <?php
-session_start();
+require_once 'config.php';
+if (is_logged()) {
+    // clear remember token
+    $uid = current_user_id();
+    $stmt = mysqli_prepare($conn, "UPDATE users SET remember_token = NULL WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $uid);
+    mysqli_stmt_execute($stmt);
+}
+$_SESSION = [];
 session_destroy();
-setcookie('remember', '', time()-3600, '/');
-header("Location: index.php");
+setcookie('remember', '', time() - 3600, "/");
+header('Location: index.php');
 exit;

@@ -1,13 +1,13 @@
 <?php
 require_once 'config.php';
+require_once 'db.php';
 
-if (isset($_SESSION['user_id'])) {
+if (is_logged()) {
     header("Location: dashboard.php");
     exit;
 }
 
 $error = '';
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -43,18 +43,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <?php require_once 'header.php'; ?>
 
-<h3>Вход във форума</h3>
+<h3>Вход</h3>
 <?php if ($error) echo "<p style='color:red;'>$error</p>"; ?>
 
 <form method="POST" action="index.php">
     <input type="text" name="username" placeholder="Потребителско име" required>
     <input type="password" name="password" placeholder="Парола" required>
-    <div class="remember">
-        <label><input type="checkbox" name="remember"> Запомни ме</label>
-    </div>
+    <div class="remember"><label><input type="checkbox" name="remember"> Запомни ме</label></div>
     <button type="submit">Вход</button>
 </form>
 

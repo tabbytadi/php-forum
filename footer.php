@@ -1,5 +1,5 @@
-<hr>
-<p class="footer">&copy; <?php echo date("Y"); ?> Forum</p>
-</div> <!-- container -->
+    <hr>
+    <p class="footer">&copy; <?=date('Y')?> Forum</p>
+</div>
 </body>
 </html>

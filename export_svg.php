@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once 'db.php';
 
-// allow same filters as forum.php
+// same filters as forum.php
 $filter_user = trim($_GET['user'] ?? '');
 $filter_q = trim($_GET['q'] ?? '');
 $order = (($_GET['order'] ?? 'desc') === 'asc') ? 'ASC' : 'DESC';
@@ -14,14 +14,13 @@ if ($filter_user !== '') {
 }
 if ($filter_q !== '') {
     $fq = mysqli_real_escape_string($conn, $filter_q);
-    $sql .= " AND p.content LIKE '%$fq%'";
+    $sql .= " AND (p.title LIKE '%$fq%' OR p.content LIKE '%$fq%')";
 }
-$sql .= " ORDER BY p.created_at $order LIMIT 500";
+$sql .= " ORDER BY p.is_important DESC, p.created_at $order LIMIT 500";
 
 $res = mysqli_query($conn, $sql);
 $posts = mysqli_fetch_all($res, MYSQLI_ASSOC);
 
-// prepare SVG
 function esc($s){ return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 $lineHeight = 18;
 $padding = 14;
@@ -43,9 +42,7 @@ foreach ($posts as $m) {
     $date = esc($m['created_at']);
     $title = esc($m['title']);
     $content = esc($m['content']);
-    // shorten content for display
-    $maxLen = 140;
-    if (mb_strlen($content) > $maxLen) $content = mb_substr($content, 0, $maxLen) . '...';
+    if (mb_strlen($content) > 140) $content = mb_substr($content, 0, 140) . '...';
     if ($m['is_important']) {
         echo "<rect x='10' y='".($y-16)."' width='".($width-20)."' height='40' fill='#fff8e1' stroke='#ffcc00' stroke-width='1'/>\n";
     }

@@ -1,13 +1,21 @@
 <?php
 require_once 'config.php';
-if (!is_admin()) { header('Location: forum.php'); exit; }
+require_once 'db.php';
+if (!is_admin()) { header('Location: index.php'); exit; }
 
 $id = intval($_GET['id'] ?? 0);
+$action = $_GET['action'] ?? '';
+
 if ($id > 0) {
-    // Обръща стойността от 0 на 1 или от 1 на 0
-    $stmt = mysqli_prepare($conn, "UPDATE posts SET is_important = NOT is_important WHERE id = ?");
-    mysqli_stmt_bind_param($stmt, "i", $id);
-    mysqli_stmt_execute($stmt);
+    if ($action === 'set') {
+        $stmt = mysqli_prepare($conn, "UPDATE posts SET is_important = 1 WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+    } else {
+        $stmt = mysqli_prepare($conn, "UPDATE posts SET is_important = 0 WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+    }
 }
 header('Location: forum.php');
 exit;
