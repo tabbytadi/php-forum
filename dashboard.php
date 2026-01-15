@@ -1,36 +1,41 @@
 <?php
 require_once 'config.php';
-if (!isset($_SESSION['user_id'])) {
+require_once 'db.php';
+if (!is_logged()) {
     header("Location: index.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = current_user_id();
 
-// Пример: показване на теми и постове (можеш да добавиш таблица forum_posts)
-$sql = "SELECT * FROM posts ORDER BY created_at DESC";
-$res = mysqli_query($conn, $sql);
+
+$stmt = mysqli_prepare($conn,
+ "SELECT p.*, u.username FROM posts p JOIN users u ON p.user_id=u.id ORDER BY p.created_at DESC LIMIT 10");
+mysqli_stmt_execute($stmt);
+$res = mysqli_stmt_get_result($stmt);
 $posts = mysqli_fetch_all($res, MYSQLI_ASSOC);
+
+require_once 'header.php';
 ?>
+<section class="card">
+    <h3>Добре дошъл, <?=htmlspecialchars(current_username())?>!</h3>
 
-<?php require_once 'header.php'; ?>
+    <?php if (is_admin()): ?>
+        <p><a class="btn" href="admin.php">Admin панел</a></p>
+    <?php endif; ?>
 
-<h3>Добре дошъл, <?php echo $_SESSION['username']; ?>!</h3>
+    <h4>Последни теми</h4>
+    <ul class="mini-posts">
+        <?php foreach ($posts as $post): ?>
+            <li>
+                <strong><?=htmlspecialchars($post['title'])?></strong>
+                <div class="meta"><?=htmlspecialchars($post['username'])?> — <?=htmlspecialchars($post['created_at'])?></div>
+            </li>
+        <?php endforeach; ?>
+    </ul>
 
-<?php if (!empty($_SESSION['is_admin'])): ?>
-<p><a href="admin.php">Admin панел</a></p>
-<?php endif; ?>
-
-<h4>Темите във форума</h4>
-<ul>
-<?php foreach ($posts as $post): ?>
-    <li>
-        <strong><?php echo htmlspecialchars($post['title']); ?></strong>
-        <p><?php echo nl2br(htmlspecialchars($post['content'])); ?></p>
-    </li>
-<?php endforeach; ?>
-</ul>
-
-<p><a href="logout.php">Изход</a></p>
+    <p><a class="btn ghost" href="forum.php">Отиди във форума</a></p>
+    <p><a class="btn" href="logout.php">Изход</a></p>
+</section>
 
 <?php require_once 'footer.php'; ?>

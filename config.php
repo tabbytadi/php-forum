@@ -1,11 +1,5 @@
 <?php
-// config.php
 session_start();
-
-// включваме грешки за тест (можеш да ги изключиш по-късно)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 require_once __DIR__ . '/db.php';
 
@@ -19,7 +13,7 @@ if (!isset($_SESSION['user_id']) && !empty($_COOKIE['remember'])) {
     if ($row = mysqli_fetch_assoc($res)) {
         $_SESSION['user_id'] = $row['id'];
         $_SESSION['username'] = $row['username'];
-        $_SESSION['is_admin'] = $row['is_admin'];
+        $_SESSION['is_admin'] = (int)$row['is_admin'];
     }
 }
 
@@ -34,5 +28,16 @@ function current_user_id() {
 }
 function current_username() {
     return $_SESSION['username'] ?? null;
+}
+
+// CSRF helpers
+function csrf_token() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(24));
+    }
+    return $_SESSION['csrf_token'];
+}
+function verify_csrf_token($token) {
+    return !empty($token) && !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 ?>
